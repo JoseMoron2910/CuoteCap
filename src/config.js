@@ -1,3 +1,6 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -103,6 +106,11 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
+// Doc 04 §1: fixed SQLite file location under data/ (created at runtime,
+// never committed — see .gitignore). Derived here so that src/db/client.js
+// has config as its single source of truth.
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+
 // Exported shape for the rest of the app (camelCase, not raw env keys).
 export const config = {
   nodeEnv: env.NODE_ENV,
@@ -113,4 +121,5 @@ export const config = {
   googleClientId: env.GOOGLE_CLIENT_ID,
   googleClientSecret: env.GOOGLE_CLIENT_SECRET,
   phraseMaxChars: env.PHRASE_MAX_CHARS,
+  dbPath: join(projectRoot, 'data', 'cuotecap.db'),
 };

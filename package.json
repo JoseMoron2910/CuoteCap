@@ -11,10 +11,10 @@
     "dev": "node --watch src/server.js",
     "test": "node --test \"tests/**/*.test.js\"",
     "lint": "eslint . --max-warnings 0",
-    "migrate": "node -e \"console.error('Aun no implementado: la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\"",
-    "migrate:status": "node -e \"console.error('Aun no implementado: la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\"",
-    "seed:dev": "node -e \"console.error('Aun no implementado: los datos de desarrollo llegan en la fase 2 (prompt-02).'); process.exit(1)\"",
-    "db:reset": "node -e \"console.error('Aun no implementado: el reseteo de la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\""
+    "migrate": "node src/db/migrate.js",
+    "migrate:status": "node src/db/migrate.js --status",
+    "seed:dev": "node scripts/seed-dev.js",
+    "db:reset": "node scripts/db-reset.js"
   },
   "dependencies": {
     "better-sqlite3": "^12.2.0",

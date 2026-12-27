@@ -6,7 +6,7 @@ Escribe la frase de cada día; puedes cambiarla hasta las 00:00 (hora España). 
 
 ## Estado del proyecto
 
-**Fase 1 — Fundación** (actual): servidor Express 5 con `/healthz`, configuración validada con zod, ESLint 9 y base de tests (`node:test` + supertest). La fase 0 (documentación) está completa.
+**Fase 2 — Base de datos** (actual): SQLite vía better-sqlite3 (`data/cuotecap.db`, WAL), sistema de migraciones versionado (`migrations/`), repositorios aislados por `user_id`, seed de desarrollo y tests de BD en `:memory:`. Fases cerradas: **F1** Express 5 + `/healthz` + config validada con zod + ESLint 9 + base de tests; **F0** documentación y prompts.
 
 ## Decisiones de producto (cerradas)
 
@@ -43,13 +43,20 @@ cp .env.example .env   # crear .env y completar los valores (en Windows: copy)
 npm run dev            # servidor con recarga en http://127.0.0.1:3210
 npm test               # suites node:test + supertest
 npm run lint           # ESLint 9 (flat config): 0 errores, 0 warnings
+
+# Base de datos (SQLite en data/, nunca versionada)
+npm run migrate         # aplica migraciones pendientes (idempotente)
+npm run migrate:status  # lista migraciones aplicadas / pendientes
+npm run seed:dev        # datos dev: dev@cuotecap.local + 30 días alternos completados
+npm run db:reset        # borra data/ con confirmación (solo en desarrollo)
 ```
 
 Notas:
 
 - El servidor escucha **solo en `127.0.0.1:PORT`**; Nginx (fase 7) será la única puerta pública.
 - `GET /healthz` responde `{ ok, uptimeSec, today, timeUtc }` (doc 05 §4).
-- `migrate`, `migrate:status`, `seed:dev` y `db:reset` son stubs hasta la fase 2 (base de datos).
+- `data/` se crea en runtime y **no se versiona** (.gitignore). En desarrollo el arranque (`npm run dev`) aplica las migraciones automáticamente; en producción se aplican explícitamente con `npm run migrate` durante el despliegue.
+- Los tests de BD ejecutan cada prueba sobre una base `:memory:` nueva (`createTestDb()`) y jamás tocan `data/`.
 
 ## Cómo construir la aplicación
 
