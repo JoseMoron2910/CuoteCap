@@ -12,6 +12,7 @@ import {
 import { createSessionMiddleware } from './middleware/session.js';
 import { createApiRouter } from './routes/api.routes.js';
 import { configurePassport, createAuthRouter } from './routes/auth.routes.js';
+import { createSiteRouter } from './routes/site.routes.js';
 
 /**
  * App factory with EVERY dependency injectable (doc 02 §3, prompt-05 task 3).
@@ -64,6 +65,11 @@ export function buildApp(deps = {}) {
       timeUtc: new Date().toISOString(),
     });
   });
+
+  // Site shell + assets (prompt-06): '/', '/capsule/:year' → public/index.html.
+  // Mounted after the data surface and before the 404 JSON so unknown paths
+  // (e.g. /capsule/20x7) still fall through to the unified contract.
+  app.use(createSiteRouter());
 
   // Unknown routes and unexpected errors, in the unified JSON error contract.
   app.use(notFound);
