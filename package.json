@@ -1,0 +1,34 @@
+{
+  "name": "cuotecap",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "lint": "eslint . --max-warnings 0",
+    "migrate": "node -e \"console.error('Aun no implementado: la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\"",
+    "migrate:status": "node -e \"console.error('Aun no implementado: la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\"",
+    "seed:dev": "node -e \"console.error('Aun no implementado: los datos de desarrollo llegan en la fase 2 (prompt-02).'); process.exit(1)\"",
+    "db:reset": "node -e \"console.error('Aun no implementado: el reseteo de la base de datos llega en la fase 2 (prompt-02).'); process.exit(1)\""
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "connect-sqlite3": "^0.9.13",
+    "dotenv": "^16.4.5",
+    "express": "^5.0.0",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.0",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "supertest": "^7.0.0"
+  }
+}

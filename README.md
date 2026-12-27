@@ -6,7 +6,7 @@ Escribe la frase de cada día; puedes cambiarla hasta las 00:00 (hora España). 
 
 ## Estado del proyecto
 
-**Fase 0 — Documentación y prompts** (actual). Aún no hay código: este repositorio contiene la especificación completa y lista de prompts listos-para-usar para construir la app por fases.
+**Fase 1 — Fundación** (actual): servidor Express 5 con `/healthz`, configuración validada con zod, ESLint 9 y base de tests (`node:test` + supertest). La fase 0 (documentación) está completa.
 
 ## Decisiones de producto (cerradas)
 
@@ -32,6 +32,24 @@ Escribe la frase de cada día; puedes cambiarla hasta las 00:00 (hora España). 
 | [docs/06-ui-ux.md](docs/06-ui-ux.md) | Pantalla única, calendario, estados, estilos |
 | [docs/07-despliegue-contabo.md](docs/07-despliegue-contabo.md) | Nginx, systemd, TLS, Google OAuth console, backups |
 | [docs/08-plan-de-fases.md](docs/08-plan-de-fases.md) | Fases de construcción y su correspondencia con prompts |
+
+## Desarrollo
+
+Requisito: **Node.js ≥ 22** (trae `Intl` con zonas horarias, imprescindible para el día activo).
+
+```bash
+npm install            # instalar dependencias
+cp .env.example .env   # crear .env y completar los valores (en Windows: copy)
+npm run dev            # servidor con recarga en http://127.0.0.1:3210
+npm test               # suites node:test + supertest
+npm run lint           # ESLint 9 (flat config): 0 errores, 0 warnings
+```
+
+Notas:
+
+- El servidor escucha **solo en `127.0.0.1:PORT`**; Nginx (fase 7) será la única puerta pública.
+- `GET /healthz` responde `{ ok, uptimeSec, today, timeUtc }` (doc 05 §4).
+- `migrate`, `migrate:status`, `seed:dev` y `db:reset` son stubs hasta la fase 2 (base de datos).
 
 ## Cómo construir la aplicación
 
