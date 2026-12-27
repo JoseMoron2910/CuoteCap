@@ -17,6 +17,19 @@ const UPSERT = `
     edit_count = entries.edit_count + 1`;
 
 /**
+ * Raw upsert for callers that already own the transaction (phase 3, doc 02 §6):
+ * capsule.service computes `today` INSIDE its own BEGIN IMMEDIATE and calls
+ * this from within it. No transaction is opened here; `nowIso` is the
+ * writing instant as ISO 8601 UTC. Returns the resulting row.
+ */
+export function upsertWithinTransaction(db, userId, date, body, nowIso) {
+  db.prepare(UPSERT).run({ user_id: userId, entry_date: date, body, now: nowIso });
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM entries WHERE user_id = ? AND entry_date = ?`)
+    .get(userId, date);
+}
+
+/**
  * Creates or updates the entry of `date` for `userId` (doc 04 §5, doc 03 §3).
  * The whole write runs inside BEGIN IMMEDIATE so phase 3 can add the
  * day-rollover re-check inside the same transaction. Updating touches
@@ -26,12 +39,9 @@ const UPSERT = `
  */
 export function upsertToday(db, userId, date, body) {
   const now = nowIsoUtc();
-  const upsert = db.transaction(() => {
-    db.prepare(UPSERT).run({ user_id: userId, entry_date: date, body, now });
-    return db
-      .prepare(`SELECT ${COLUMNS} FROM entries WHERE user_id = ? AND entry_date = ?`)
-      .get(userId, date);
-  });
+  const upsert = db.transaction(() =>
+    upsertWithinTransaction(db, userId, date, body, now),
+  );
   return upsert.immediate();
 }
 
