@@ -2,12 +2,14 @@ import { randomUUID } from 'node:crypto';
 
 // Unified JSON error contract (doc 05 §1): { "error": { "code", "message" } }.
 
-// Domain errors → contracted HTTP status (prompt-04 task 7). The F3 services
-// throw them; the phase 5 API routes will surface them. The map is wired from
-// phase 4 on.
+// Domain errors → contracted HTTP status (doc 05 §1). 401 (requireAuth), 404
+// (notFound) and 429 (the limiter handler) are answered directly at their
+// source; this map covers what must CROSS layers: DayRolled (F3), Sealed (F3)
+// and InvalidInput — the zod bridge of the F5 routes.
 const HTTP_STATUS_BY_CODE = {
   DAY_ROLLED: 409,
   CAPSULE_SEALED: 403,
+  INVALID_INPUT: 422,
 };
 
 // Terminal middleware for unmatched routes.
@@ -29,6 +31,18 @@ export function errorHandler(err, req, res, _next) {
   if (err && err.type === 'entity.parse.failed') {
     return res.status(400).json({
       error: { code: 'INVALID_INPUT', message: 'JSON inválido en el cuerpo de la petición.' },
+    });
+  }
+
+  // Safety net for a RAW ZodError (doc 05 §1: zod → 422, never a 500): the
+  // routes bridge through parseOrThrow, but a future `.parse()` must still
+  // answer inside the contract.
+  if (err && err.name === 'ZodError') {
+    return res.status(422).json({
+      error: {
+        code: 'INVALID_INPUT',
+        message: err.issues?.[0]?.message ?? 'Cuerpo o parámetros inválidos.',
+      },
     });
   }
 

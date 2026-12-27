@@ -11,7 +11,8 @@ process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
 process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
 
 const { errorHandler, notFound } = await import('../../src/middleware/errorHandler.js');
-const { DayRolledError, SealedError } = await import('../../src/lib/errors.js');
+const { DayRolledError, InvalidInputError, SealedError } = await import('../../src/lib/errors.js');
+const { z } = await import('zod');
 
 // Invoca un middleware de error (4 args, firma de Express) con mocks mínimos
 // de req/res: aquí no hace falta HTTP.
@@ -67,4 +68,22 @@ test('notFound → 404 NOT_FOUND del contrato', async () => {
   const { statusCode, body } = await runPlain(notFound);
   assert.equal(statusCode, 404);
   assert.equal(body.error.code, 'NOT_FOUND');
+});
+
+test('InvalidInputError → 422 INVALID_INPUT (mapa dominio→HTTP, prompt-05 t4)', async () => {
+  const { statusCode, body } = await run(
+    errorHandler,
+    new InvalidInputError('La frase supera el máximo de 500 caracteres.'),
+  );
+  assert.equal(statusCode, 422);
+  assert.equal(body.error.code, 'INVALID_INPUT');
+  assert.equal(body.error.message, 'La frase supera el máximo de 500 caracteres.');
+});
+
+test('ZodError crudo (fuga sin parseOrThrow) también cae en 422: jamás un 500', async () => {
+  const parsed = z.string().safeParse(42); // falla seguro
+  const { statusCode, body } = await run(errorHandler, parsed.error);
+  assert.equal(statusCode, 422);
+  assert.equal(body.error.code, 'INVALID_INPUT');
+  assert.ok(body.error.message.length > 0);
 });

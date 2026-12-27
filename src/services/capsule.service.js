@@ -8,6 +8,7 @@ import { config } from '../config.js';
 import { appToday, clockFrom } from '../lib/tz.js';
 import { DayRolledError, SealedError } from '../lib/errors.js';
 import * as entriesRepo from '../db/repos/entries.repo.js';
+import * as usersRepo from '../db/repos/users.repo.js';
 
 // doc 05 §3 entry shape (GET/PUT /api/today and open capsules):
 // { body, updatedAt, editCount } — or null when the day has no phrase yet.
@@ -104,4 +105,22 @@ export function listCapsule(db, userId, year, now = new Date(), tz = config.appT
     updatedAt: row.updated_at,
   }));
   return { year, entries };
+}
+
+/**
+ * Calendar of one year (doc 05 §3, doc 03 §4): its completed dates — and
+ * nothing else. Bodies are structurally ABSENT from the calendar, so the
+ * sealing (R3) survives even frontend bugs: the API cannot leak what it does
+ * not carry. `year` arrives validated (2020–2100, in the route) as a number;
+ * every query stays scoped by user_id (doc 04 §6).
+ */
+export function getCalendar(db, userId, year, now = new Date(), tz = config.appTimezone) {
+  const at = clockFrom(now)();
+  const user = usersRepo.findById(db, userId);
+  return {
+    year,
+    today: appToday(at, tz),
+    registeredOn: user ? appToday(new Date(user.created_at), tz) : null,
+    completedDays: entriesRepo.completedDates(db, userId, year),
+  };
 }

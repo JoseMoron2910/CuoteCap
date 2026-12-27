@@ -49,3 +49,29 @@ export function createAuthRateLimit(overrides = {}) {
 export function createApiRateLimit(overrides = {}) {
   return rateLimit({ ...limiterOptions(API_RATE_LIMIT), ...overrides });
 }
+
+/**
+ * Write surface (PUT/DELETE /api/today): 60 writes / 5 minutes keyed by
+ * IP+user (doc 05 §1) — twenty coworkers behind one NAT get sixty shots each
+ * instead of sharing, and one restless user cannot starve them all.
+ */
+export const WRITE_RATE_LIMIT = Object.freeze({ windowMs: 5 * 60 * 1000, limit: 60 });
+
+/**
+ * keyGenerator of the write limiter: `ip|userId` (doc 05 §1). The limiter
+ * mounts after requireAuth, so real requests always carry req.user; the
+ * 'anon' branch only keeps the middleware usable in isolated unit probes.
+ */
+export function writeRateKey(req) {
+  const userId = req.isAuthenticated?.() && req.user ? req.user.id : 'anon';
+  return `${req.ip}|${userId}`;
+}
+
+/** Write limiter of /api/today ({ windowMs, limit } overridable for tests). */
+export function createWriteRateLimit(overrides = {}) {
+  return rateLimit({
+    ...limiterOptions(WRITE_RATE_LIMIT),
+    keyGenerator: writeRateKey,
+    ...overrides,
+  });
+}

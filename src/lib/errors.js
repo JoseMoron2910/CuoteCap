@@ -26,3 +26,18 @@ export class SealedError extends Error {
     this.year = year;
   }
 }
+
+/**
+ * A body or param did not pass its zod schema (doc 05 §1). The API routes
+ * raise it through parseOrThrow (src/lib/validation.js) carrying the concrete
+ * message of the first failing issue. F5 answers with 422; it covers empty or
+ * oversized phrases, any off-contract key (a hypothetical `date` in
+ * PUT /api/today) and :year params outside 2020–2100.
+ */
+export class InvalidInputError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'InvalidInputError';
+    this.code = 'INVALID_INPUT';
+  }
+}
