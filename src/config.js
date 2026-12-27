@@ -106,9 +106,9 @@ if (!parsed.success) {
 
 const env = parsed.data;
 
-// Doc 04 §1: fixed SQLite file location under data/ (created at runtime,
-// never committed — see .gitignore). Derived here so that src/db/client.js
-// has config as its single source of truth.
+// Doc 04 §1: fixed SQLite file locations under data/ (created at runtime,
+// never committed — see .gitignore). Derived here so that src/db/client.js and
+// the session middleware have config as their single source of truth.
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 
 // Exported shape for the rest of the app (camelCase, not raw env keys).
@@ -122,4 +122,5 @@ export const config = {
   googleClientSecret: env.GOOGLE_CLIENT_SECRET,
   phraseMaxChars: env.PHRASE_MAX_CHARS,
   dbPath: join(projectRoot, 'data', 'cuotecap.db'),
+  sessionsPath: join(projectRoot, 'data', 'sessions.sqlite'),
 };

@@ -2,6 +2,14 @@ import { randomUUID } from 'node:crypto';
 
 // Unified JSON error contract (doc 05 §1): { "error": { "code", "message" } }.
 
+// Domain errors → contracted HTTP status (prompt-04 task 7). The F3 services
+// throw them; the phase 5 API routes will surface them. The map is wired from
+// phase 4 on.
+const HTTP_STATUS_BY_CODE = {
+  DAY_ROLLED: 409,
+  CAPSULE_SEALED: 403,
+};
+
 // Terminal middleware for unmatched routes.
 export function notFound(req, res) {
   res.status(404).json({
@@ -9,8 +17,9 @@ export function notFound(req, res) {
   });
 }
 
-// Express error-handling middleware: body-parser quirks plus the generic 500,
-// always in the unified JSON contract with a trace id for the log.
+// Express error-handling middleware: body-parser quirks, the domain-error map
+// plus the generic 500 — always in the unified JSON contract with a trace id
+// for the log.
 export function errorHandler(err, req, res, _next) {
   if (err && err.type === 'entity.too.large') {
     return res.status(413).json({
@@ -20,6 +29,13 @@ export function errorHandler(err, req, res, _next) {
   if (err && err.type === 'entity.parse.failed') {
     return res.status(400).json({
       error: { code: 'INVALID_INPUT', message: 'JSON inválido en el cuerpo de la petición.' },
+    });
+  }
+
+  // Known domain errors: exact contracted status, no log noise.
+  if (err && typeof err.code === 'string' && HTTP_STATUS_BY_CODE[err.code]) {
+    return res.status(HTTP_STATUS_BY_CODE[err.code]).json({
+      error: { code: err.code, message: err.message },
     });
   }
 

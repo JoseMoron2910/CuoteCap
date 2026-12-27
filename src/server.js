@@ -1,4 +1,4 @@
-import { app } from './app.js';
+import { createApp } from './app.js';
 import { config } from './config.js';
 import { getDb } from './db/client.js';
 import { runMigrations } from './db/migrate.js';
@@ -14,6 +14,10 @@ if (config.nodeEnv === 'development') {
     console.log(JSON.stringify({ event: 'db.migrations_applied', migrations: applied }));
   }
 }
+
+// The real wiring: production db + data/sessions.sqlite + contractual
+// rate limits. Tests build their own isolated instances with createApp.
+const app = createApp();
 
 // Never open the listening socket when running under the test runner:
 // tests exercise the app directly through supertest.

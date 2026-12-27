@@ -31,8 +31,10 @@ function main() {
   const db = getDb();
   runMigrations(db); // idempotent: a fresh clone goes straight from zero to seeded.
 
+  // Same google_sub as /auth/dev-login (F4): one and the same dev account,
+  // so logging in without Google picks up the seeded entries.
   const user = upsertFromGoogle(db, {
-    google_sub: 'dev-local-fake-google-sub',
+    google_sub: 'dev-local',
     email: 'dev@cuotecap.local',
     name: 'Dev CuoteCap',
     picture_url: null,
