@@ -58,6 +58,15 @@ Notas:
 - `data/` se crea en runtime y **no se versiona** (.gitignore). En desarrollo el arranque (`npm run dev`) aplica las migraciones automáticamente; en producción se aplican explícitamente con `npm run migrate` durante el despliegue.
 - Los tests de BD ejecutan cada prueba sobre una base `:memory:` nueva (`createTestDb()`) y jamás tocan `data/`.
 
+## Producción (VM de Contabo)
+
+CuoteCap corre como servicio **systemd** tras **Nginx** con HTTPS, en la VM de Contabo ya existente (doc 07 [§07-despliegue-contabo](docs/07-despliegue-contabo.md)).
+
+- **Runbook paso a paso (con salidas esperadas)**: [deploy/RUNBOOK-PROD.md](deploy/RUNBOOK-PROD.md)
+- **Smoke post-despliegue**: `scripts/smoke.sh https://<tu-subdominio>` — `/healthz`, cáscara HTTP, redirección 80→443 y HSTS.
+- **Backups**: `scripts/backup.sh` (cron de root a las 04:15) y restauración interactiva con `scripts/restore.sh`.
+- Artefactos de despliegue versionados: `deploy/cuotecap.service` (systemd) y `deploy/nginx-cuotecap.conf` (vhost).
+
 ## Cómo construir la aplicación
 
 Los prompts de `docs/prompts/` (00–07) están redactados para ejecutarse **en orden, uno por conversación**, con un agente de código (Cline u otro):
